@@ -38,7 +38,7 @@ show_menu() {
     echo "========================================"
     echo "  M3U8下载工具菜单"
     echo "  脚本来源：https://Cnp.Cc"
-    echo "  当前版本：v2601.1920.3505  最新版本：$latest_version"
+    echo "  当前版本：v2.122201.1055  最新版本：$latest_version"
     echo "  下次打开直接输入  ./dl.sh"
     echo "========================================"
     echo "1: 启动M3u8资源下载"
@@ -251,14 +251,14 @@ env_install() {
     
     # 下载并安装 N_m3u8DL-RE
     echo "正在下载并安装 N_m3u8DL-RE..."
-    wget https://raw.githubusercontent.com/OsGits/dl.m3u8/main/N_m3u8DL-RE_v0.5.1-beta_linux-x64_20251029.tar.gz
-    tar -xzvf N_m3u8DL-RE_v0.5.1-beta_linux-x64_20251029.tar.gz
+    wget https://raw.githubusercontent.com/OsGits/dl.m3u8/main/N_m3u8DL-RE_v0.6.0-beta_linux-x64_20260629.tar.gz
+    tar -xzvf N_m3u8DL-RE_v0.6.0-beta_linux-x64_20260629.tar.gz
     sudo mv N_m3u8DL-RE /usr/local/bin/
     sudo chmod +x /usr/local/bin/N_m3u8DL-RE
     
     # 清理安装文件
     echo "正在清理安装文件..."
-    rm packages-microsoft-prod.deb N_m3u8DL-RE_v0.5.1-beta_linux-x64_20251029.tar.gz
+    rm packages-microsoft-prod.deb N_m3u8DL-RE_v0.6.0-beta_linux-x64_20260629.tar.gz
     
 
     
