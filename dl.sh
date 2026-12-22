@@ -312,7 +312,7 @@ env_install() {
     
     # 下载并安装 N_m3u8DL-RE
     echo "正在下载并安装 N_m3u8DL-RE..."
-    wget https://raw.githubusercontent.com/OsGits/dl.m3u8/main/N_m3u8DL-RE_v0.6.0-beta_linux-x64_20260629.tar.gz
+    wget https://cdn.jsdelivr.net/gh/OsGits/dl.m3u8@main/N_m3u8DL-RE_v0.6.0-beta_linux-x64_20260629.tar.gz
     tar -xzvf N_m3u8DL-RE_v0.6.0-beta_linux-x64_20260629.tar.gz
     mv -f N_m3u8DL-RE /usr/local/bin/
     chmod +x /usr/local/bin/N_m3u8DL-RE
@@ -326,14 +326,14 @@ env_install() {
     # 下载GitHub资源
     echo ""
     echo "正在下载GitHub资源..."
-    echo "下载地址：https://raw.githubusercontent.com/OsGits/dl.m3u8/main/"
+    echo "下载地址：https://cdn.jsdelivr.net/gh/OsGits/dl.m3u8@main/"
     
     # 下载N_m3u8DL-RE.sh脚本到/root目录（强制覆盖）
     echo "正在下载N_m3u8DL-RE.sh脚本到/root目录..."
     if command -v curl &> /dev/null; then
-        curl -s -f -L -o /root/N_m3u8DL-RE.sh https://raw.githubusercontent.com/OsGits/dl.m3u8/main/N_m3u8DL-RE.sh
+        curl -s -f -L -o /root/N_m3u8DL-RE.sh https://cdn.jsdelivr.net/gh/OsGits/dl.m3u8@main/N_m3u8DL-RE.sh
     elif command -v wget &> /dev/null; then
-        wget -q -O /root/N_m3u8DL-RE.sh --no-hsts https://raw.githubusercontent.com/OsGits/dl.m3u8/main/N_m3u8DL-RE.sh
+        wget -q -O /root/N_m3u8DL-RE.sh --no-hsts https://cdn.jsdelivr.net/gh/OsGits/dl.m3u8@main/N_m3u8DL-RE.sh
     fi
     
     # 添加执行权限
@@ -346,9 +346,9 @@ env_install() {
     local temp_script="${script_path}.tmp"
     
     if command -v curl &> /dev/null; then
-        curl -s -f -L -o "$temp_script" https://raw.githubusercontent.com/OsGits/dl.m3u8/main/dl.sh
+        curl -s -f -L -o "$temp_script" https://cdn.jsdelivr.net/gh/OsGits/dl.m3u8@main/dl.sh
     elif command -v wget &> /dev/null; then
-        wget -q -O "$temp_script" --no-hsts https://raw.githubusercontent.com/OsGits/dl.m3u8/main/dl.sh
+        wget -q -O "$temp_script" --no-hsts https://cdn.jsdelivr.net/gh/OsGits/dl.m3u8@main/dl.sh
     fi
     
     # 覆盖原脚本并添加执行权限

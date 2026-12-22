@@ -17,12 +17,12 @@
 - 环境安装功能需要root权限
 
 ### 初始准备
-1. 一键运行：
+1. 一键运行（jsDelivr CDN，国内访问更快）：
    ```bash
-   wget https://raw.githubusercontent.com/OsGits/dl.m3u8/main/dl.sh
-   chmod +x dl.sh
-   ./dl.sh
+   curl -Ls https://cdn.jsdelivr.net/gh/OsGits/dl.m3u8@main/dl.sh -o dl.sh && bash dl.sh
    ```
+   > ⚠️ 不要用 `bash <(curl ...)` 管道方式运行：脚本需要以真实文件存在，才能正确定位目录和保存配置
+   > CDN 有缓存，更新脚本后如未生效，可访问 `https://purge.jsdelivr.net/gh/OsGits/dl.m3u8@main/dl.sh` 刷新缓存
    - 首次安装：
      - 必须先运行菜单5，完成环境安装/更新
      - 再运行菜单4，进行使用配置
