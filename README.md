@@ -8,8 +8,9 @@
 ## 安装和运行要求
 
 ### 操作系统
-- Linux系统（推荐Ubuntu 22.04或类似发行版）
-- 其它版本未尝试
+- Linux系统，x86_64 架构
+- 支持 Ubuntu / Debian / Deepin / CentOS / RHEL / Rocky / Alma / Fedora / openSUSE / Arch 等主流发行版
+- 需较新的系统版本（glibc 版本需满足 .NET 10 运行时要求，CentOS 7 等已 EOL 的老旧系统不支持）
 
 ### 权限要求
 - 运行脚本需要基本执行权限

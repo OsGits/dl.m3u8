@@ -98,7 +98,7 @@ clear_cache() {
     if [ -f /root/nohup.out ]; then
         FILE_SIZE=$(du -b /root/nohup.out | cut -f1)
         TOTAL_DELETED_SIZE=$((TOTAL_DELETED_SIZE + FILE_SIZE))
-        echo "   ✓ 删除/root/nohup.out文件 ($(echo "scale=2; $FILE_SIZE/1024/1024" | bc) MB)"
+        echo "   ✓ 删除/root/nohup.out文件 ($(awk "BEGIN{printf \"%.2f\", $FILE_SIZE/1024/1024}") MB)"
         rm -f /root/nohup.out
     else
         echo "   ℹ /root/nohup.out文件不存在，跳过"
@@ -109,7 +109,7 @@ clear_cache() {
     if [ -f ./nohup.out ]; then
         FILE_SIZE=$(du -b ./nohup.out | cut -f1)
         TOTAL_DELETED_SIZE=$((TOTAL_DELETED_SIZE + FILE_SIZE))
-        echo "   ✓ 删除当前目录nohup.out文件 ($(echo "scale=2; $FILE_SIZE/1024/1024" | bc) MB)"
+        echo "   ✓ 删除当前目录nohup.out文件 ($(awk "BEGIN{printf \"%.2f\", $FILE_SIZE/1024/1024}") MB)"
         rm -f ./nohup.out
     else
         echo "   ℹ 当前目录nohup.out文件不存在，跳过"
@@ -121,7 +121,7 @@ clear_cache() {
     if [ -f "$DOWNLOAD_LOG" ]; then
         FILE_SIZE=$(du -b "$DOWNLOAD_LOG" | cut -f1)
         TOTAL_DELETED_SIZE=$((TOTAL_DELETED_SIZE + FILE_SIZE))
-        echo "   ✓ 删除download.log文件 ($(echo "scale=2; $FILE_SIZE/1024/1024" | bc) MB)"
+        echo "   ✓ 删除download.log文件 ($(awk "BEGIN{printf \"%.2f\", $FILE_SIZE/1024/1024}") MB)"
         rm -f "$DOWNLOAD_LOG"
     else
         echo "   ℹ download.log文件不存在，跳过"
@@ -136,7 +136,7 @@ clear_cache() {
             for FILE in $LOG_FILES; do
                 FILE_SIZE=$(du -b "$FILE" | cut -f1)
                 TOTAL_DELETED_SIZE=$((TOTAL_DELETED_SIZE + FILE_SIZE))
-                echo "   ✓ 删除日志文件: $(basename "$FILE") ($(echo "scale=2; $FILE_SIZE/1024" | bc) KB)"
+                echo "   ✓ 删除日志文件: $(basename "$FILE") ($(awk "BEGIN{printf \"%.2f\", $FILE_SIZE/1024}") KB)"
                 rm -f "$FILE"
             done
         else
@@ -156,7 +156,7 @@ clear_cache() {
             for FILE in $TMP_FILES; do
                 FILE_SIZE=$(du -b "$FILE" | cut -f1)
                 TOTAL_DELETED_SIZE=$((TOTAL_DELETED_SIZE + FILE_SIZE))
-                echo "   ✓ 删除临时文件: $(basename "$FILE") ($(echo "scale=2; $FILE_SIZE/1024" | bc) KB)"
+                echo "   ✓ 删除临时文件: $(basename "$FILE") ($(awk "BEGIN{printf \"%.2f\", $FILE_SIZE/1024}") KB)"
                 rm -f "$FILE"
             done
         else
@@ -169,7 +169,7 @@ clear_cache() {
             for FOLDER in $VIDEO_TMP_FOLDERS; do
                 FOLDER_SIZE=$(du -sb "$FOLDER" | cut -f1)
                 TOTAL_DELETED_SIZE=$((TOTAL_DELETED_SIZE + FOLDER_SIZE))
-                echo "   ✓ 删除视频临时文件夹: $(basename "$FOLDER") ($(echo "scale=2; $FOLDER_SIZE/1024/1024" | bc) MB)"
+                echo "   ✓ 删除视频临时文件夹: $(basename "$FOLDER") ($(awk "BEGIN{printf \"%.2f\", $FOLDER_SIZE/1024/1024}") MB)"
                 rm -rf "$FOLDER" 2>/dev/null
             done
         else
@@ -188,7 +188,7 @@ clear_cache() {
             # 删除所有临时文件夹，无论视频文件是否存在
             FOLDER_SIZE=$(du -sb "$FOLDER" | cut -f1)
             TOTAL_DELETED_SIZE=$((TOTAL_DELETED_SIZE + FOLDER_SIZE))
-            echo "   ✓ 删除临时文件夹: $FOLDER_NAME ($(echo "scale=2; $FOLDER_SIZE/1024/1024" | bc) MB)"
+            echo "   ✓ 删除临时文件夹: $FOLDER_NAME ($(awk "BEGIN{printf \"%.2f\", $FOLDER_SIZE/1024/1024}") MB)"
             rm -rf "$FOLDER" 2>/dev/null
         fi
     done
@@ -197,7 +197,7 @@ clear_cache() {
     echo ""
     echo "========================================"
     echo "清除缓存完成！"
-    echo "总删除大小：$(echo "scale=2; $TOTAL_DELETED_SIZE/1024/1024" | bc) MB"
+    echo "总删除大小：$(awk "BEGIN{printf \"%.2f\", $TOTAL_DELETED_SIZE/1024/1024}") MB"
     echo "========================================"
     
     read -p "按任意键返回菜单..." -n1 -s
@@ -237,28 +237,89 @@ env_install() {
         return
     fi
     
-    # 更新系统并安装核心依赖
-    echo "正在更新系统并安装核心依赖..."
-    sudo apt update
-    sudo apt install -y wget tar ffmpeg libgdiplus
+    # 检查CPU架构（N_m3u8DL-RE仅提供x86_64版本）
+    local machine="$(uname -m)"
+    if [ "$machine" != "x86_64" ]; then
+        echo "错误：本工具仅支持 x86_64 架构，当前系统为 $machine ！"
+        read -p "按任意键返回菜单..." -n1 -s
+        return
+    fi
     
-    # 安装 .NET Runtime 9.0
-    echo "正在安装 .NET Runtime 9.0..."
-    wget https://packages.microsoft.com/config/ubuntu/22.04/packages-microsoft-prod.deb -O packages-microsoft-prod.deb
-    sudo dpkg -i packages-microsoft-prod.deb
-    sudo apt update
-    sudo apt install -y dotnet-runtime-9.0
+    # 自动检测包管理器（兼容 Debian/Ubuntu/Deepin/CentOS/RHEL/Rocky/Alma/Fedora/openSUSE/Arch）
+    local pkg_mgr=""
+    if command -v apt-get &> /dev/null; then
+        pkg_mgr="apt"
+    elif command -v dnf &> /dev/null; then
+        pkg_mgr="dnf"
+    elif command -v yum &> /dev/null; then
+        pkg_mgr="yum"
+    elif command -v zypper &> /dev/null; then
+        pkg_mgr="zypper"
+    elif command -v pacman &> /dev/null; then
+        pkg_mgr="pacman"
+    else
+        echo "错误：未检测到 apt-get/dnf/yum/zypper/pacman 包管理器，无法自动安装依赖！"
+        read -p "按任意键返回菜单..." -n1 -s
+        return
+    fi
+    echo "检测到包管理器：$pkg_mgr"
+    
+    # 安装基础依赖
+    echo "正在安装基础依赖 (curl wget tar ffmpeg libgdiplus)..."
+    case $pkg_mgr in
+        apt)
+            apt-get update
+            apt-get install -y curl wget tar ffmpeg libgdiplus
+            ;;
+        dnf)
+            dnf install -y epel-release
+            dnf install -y curl wget tar ffmpeg libgdiplus
+            ;;
+        yum)
+            yum install -y epel-release
+            yum install -y curl wget tar ffmpeg libgdiplus
+            ;;
+        zypper)
+            zypper --non-interactive install curl wget tar ffmpeg || true
+            ;;
+        pacman)
+            pacman -Sy --noconfirm --needed curl wget tar ffmpeg || true
+            ;;
+    esac
+    
+    # 安装 .NET Runtime 10.0（N_m3u8DL-RE v0.6.0 需要，使用官方通用安装脚本，兼容各发行版及新旧版本）
+    echo "正在安装 .NET Runtime 10.0..."
+    local dotnet_tmp="/tmp/dotnet-install.sh"
+    if command -v curl &> /dev/null; then
+        curl -fsSL https://dot.net/v1/dotnet-install.sh -o "$dotnet_tmp"
+    elif command -v wget &> /dev/null; then
+        wget -q -O "$dotnet_tmp" https://dot.net/v1/dotnet-install.sh
+    fi
+    if [ -s "$dotnet_tmp" ]; then
+        bash "$dotnet_tmp" --runtime dotnet --channel 10.0 --install-dir /usr/local/share/dotnet
+        ln -sf /usr/local/share/dotnet/dotnet /usr/local/bin/dotnet
+        echo "✓ .NET Runtime 10.0 安装完成！"
+    else
+        echo "警告：通用安装脚本下载失败，改用系统包管理器安装 .NET Runtime 10.0..."
+        case $pkg_mgr in
+            apt)    apt-get install -y dotnet-runtime-10.0 ;;
+            dnf)    dnf install -y dotnet-runtime-10.0 ;;
+            yum)    yum install -y dotnet-runtime-10.0 ;;
+            zypper) zypper --non-interactive install dotnet-runtime-10.0 ;;
+            pacman) pacman -Sy --noconfirm --needed dotnet-runtime-10.0 || pacman -Sy --noconfirm --needed dotnet-runtime ;;
+        esac
+    fi
     
     # 下载并安装 N_m3u8DL-RE
     echo "正在下载并安装 N_m3u8DL-RE..."
     wget https://raw.githubusercontent.com/OsGits/dl.m3u8/main/N_m3u8DL-RE_v0.6.0-beta_linux-x64_20260629.tar.gz
     tar -xzvf N_m3u8DL-RE_v0.6.0-beta_linux-x64_20260629.tar.gz
-    sudo mv N_m3u8DL-RE /usr/local/bin/
-    sudo chmod +x /usr/local/bin/N_m3u8DL-RE
+    mv -f N_m3u8DL-RE /usr/local/bin/
+    chmod +x /usr/local/bin/N_m3u8DL-RE
     
     # 清理安装文件
     echo "正在清理安装文件..."
-    rm packages-microsoft-prod.deb N_m3u8DL-RE_v0.6.0-beta_linux-x64_20260629.tar.gz
+    rm -f N_m3u8DL-RE_v0.6.0-beta_linux-x64_20260629.tar.gz
     
 
     
@@ -531,18 +592,35 @@ uninstall_script() {
     # 2. 卸载ffmpeg及相关依赖
     echo ""
     echo "2. 卸载ffmpeg及相关依赖..."
-    if command -v apt &> /dev/null; then
-        # Ubuntu/Debian系统
-        sudo apt remove -y ffmpeg libgdiplus
-        sudo apt autoremove -y
+    if command -v apt-get &> /dev/null; then
+        # Debian/Ubuntu/Deepin系统
+        apt-get remove -y ffmpeg libgdiplus
+        apt-get autoremove -y
+        echo "✓ ffmpeg 及相关依赖卸载完成！"
+    elif command -v dnf &> /dev/null; then
+        # CentOS 8+/RHEL 8+/Fedora系统
+        dnf remove -y ffmpeg libgdiplus
         echo "✓ ffmpeg 及相关依赖卸载完成！"
     elif command -v yum &> /dev/null; then
-        # CentOS/RHEL系统
-        sudo yum remove -y ffmpeg
+        # CentOS 7/RHEL 7系统
+        yum remove -y ffmpeg libgdiplus
         echo "✓ ffmpeg 卸载完成！"
+    elif command -v zypper &> /dev/null; then
+        # openSUSE系统
+        zypper --non-interactive remove ffmpeg libgdiplus0 || true
+        echo "✓ ffmpeg 及相关依赖卸载完成！"
+    elif command -v pacman &> /dev/null; then
+        # Arch系统
+        pacman -R --noconfirm ffmpeg libgdiplus 2>/dev/null || true
+        echo "✓ ffmpeg 及相关依赖卸载完成！"
     else
         echo "ℹ 不支持的包管理器，跳过ffmpeg卸载！"
     fi
+    
+    # 删除 .NET Runtime（通用方式安装的目录）
+    echo "正在删除 .NET Runtime..."
+    rm -rf /usr/local/share/dotnet /usr/local/bin/dotnet
+    echo "✓ .NET Runtime 已删除！"
     
     # 3. 删除脚本本身
     echo ""
